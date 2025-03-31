@@ -2,6 +2,7 @@ import React from 'react'
 import Carousel from './partials/Carousel'
 import QuickLink from './partials/QuickLink'
 import TopDeal from './partials/TopDeal'
+import FlashSale from './partials/FlashSale'
 
 export default function Home() {
   return (
@@ -16,6 +17,10 @@ export default function Home() {
 
       <div className='bg-white p-5 rounded-2xl'>
       <TopDeal/>
+      </div>
+
+      <div className='bg-white p-5 rounded-2xl'>
+      <FlashSale/>
       </div>
     </div>
   )
