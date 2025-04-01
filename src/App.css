@@ -1,7 +1,19 @@
 @import "tailwindcss";
-.swiper-button-next, .swiper-button-prev {
-    @apply w-8 h-8 bg-white rounded-full;
-  }
-  .swiper-button-next::after, .swiper-button-prev::after {
-    font-size: 14px !important; /* Thu nhỏ icon */
-  }
+.swiper-button-next,
+.swiper-button-prev {
+  @apply w-8 h-8 bg-white rounded-full;
+}
+.swiper-button-next::after,
+.swiper-button-prev::after {
+  font-size: 14px !important; /* Thu nhỏ icon */
+}
+
+/* Ẩn scrollbar nhưng vẫn cho phép cuộn */
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Safari & Chrome */
+}
