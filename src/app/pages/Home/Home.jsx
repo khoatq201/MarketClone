@@ -36,7 +36,8 @@ export default function Home() {
 
       <div className='bg-white p-5 rounded-2xl'>
         <MaybeYouLike />
+
       </div>
     </div>
-  )
+  );
 }
