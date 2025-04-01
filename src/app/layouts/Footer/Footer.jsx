@@ -87,7 +87,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Section */}
-      <div className="border-t py-4 text-center text-sm text-gray-500">
+      <div className="border-t py-4 text-center text-sm text-white">
         <p>©Copyright 2025 by Leo-UI. All rights reserved</p>
         <div className="mt-2 flex justify-center space-x-6">
           <a href="#" className="hover:underline">Privacy Policy</a>

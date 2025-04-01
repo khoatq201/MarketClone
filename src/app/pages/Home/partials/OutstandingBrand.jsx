@@ -37,7 +37,7 @@ export default function OutstandingBrand() {
                     className="w-full"
                 >
                     {data.map((item, index) => (
-                        <SwiperSlide>
+                        <SwiperSlide key={index}>
                             <div className='flex flex-col'>
                                 <img src={item?.image_url}></img>
                             </div>

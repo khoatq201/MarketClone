@@ -1,10 +1,7 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
-import { Navigation } from 'swiper/modules'
-import { Swiper, SwiperSlide } from 'swiper/react'
 import "swiper/css";
 import "swiper/css/navigation";
-import { Star } from 'lucide-react';
 import ShowProduct from './Swiper/ShowProduct';
 
 export default function TopDeal() {

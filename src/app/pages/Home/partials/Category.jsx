@@ -23,7 +23,7 @@ export default function Category() {
   }, []);
 
   return (
-    <div className="bg-white p-5 rounded-2xl w-64 h-screen overflow-y-auto sticky top-0 hide-scrollbar">
+    <div className="bg-white p-5 rounded-2xl w-64 h-screen overflow-y-auto sticky top-5 hide-scrollbar">
       <h2 className="text-xl font-bold mb-4">Danh mục</h2>
       <div className="flex flex-col gap-3">
         {categories.length > 0 ? (
