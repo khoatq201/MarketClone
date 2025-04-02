@@ -22,10 +22,10 @@ export default function ShowProduct({ data }) {
               to={`/productDetail/${item.id}/${item.seller_product_id}`}
               className="flex justify-center"
             >
-              <div className='flex flex-col rounded-2xl border-2 border-gray-300 p-2 gap-3 h-95 relative'>
+              <div className='flex flex-col rounded-2xl border-2 border-gray-300 p-2 gap-3 h-95 relative transform transition-all duration-300 ease-in-out hover:shadow-2xl'>
                 <div>
                   <img src={item.thumbnail_url} />
-                  <img className='absolute z-10 -top-0 left-' src={item?.badges_v3?.[0]?.image}></img>
+                  <img className='absolute z-10 -top-0 left-0' src={item?.badges_v3?.[0]?.image}></img>
                 </div>
                 <div className='flex flex-col gap-3 h-17'>
                   <div className='flex'>
