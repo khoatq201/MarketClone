@@ -31,7 +31,7 @@ export default function FlashSale() {
 
     useEffect(() => {
         getFlashSale()
-        }, [JSON.stringify(items.map(item => item.progress.qty_ordered))])
+    }, [JSON.stringify(items.map(item => item.progress.qty_ordered))])
 
 
     return (
@@ -59,11 +59,14 @@ export default function FlashSale() {
                                 <div className='bg-red-200 px-2 py-1 absolute top-1 left-2 rounded-2xl'>
                                     <div className='text-red-500 font-bold'>-{item.discount_percent}%</div>
                                 </div>
-                                <div className={`w-full h-3 rounded-2xl flex justify-center 
-                                    ${item.progress.status === 'progress-bar-info' ? 'bg-orange-400'
-                                        : item.progress.status === 'progress-bar-success'
-                                            ? 'bg-green-400' : 'bg-red-500'}`}></div>
+                                <div className='w-full bg-gray-400 rounded-2xl'>
+                                    <div className={`h-3 rounded-2xl flex justify-center 
+                                    ${item.progress.status === 'progress-bar-info' ? `bg-orange-400 w-${item?.progress?.qty_ordered}/${item?.progress?.qty}`
+                                            : item.progress.status === 'progress-bar-success'
+                                                ? 'bg-green-400 w-3' : 'bg-red-500 w-full'}`}></div>
+                                </div>
                                 <div className='w-full h-7 flex justify-center rounded-2xl bg-gray-300'>{item.progress.progress_text}</div>
+
                             </div>
                         </SwiperSlide>
                     ))}

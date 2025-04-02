@@ -3,16 +3,14 @@ import { FaFacebook, FaInstagram, FaEnvelope, FaWhatsapp, FaYoutube, FaPhone } f
 export default function Footer() {
 
   return (
-    <footer className="text-gray-800 relative mt-48">
+    <footer className="text-gray-800 relative mt-10 ">
       {/* Subscription Section */}
-      <div className="bg-slate-500 text-white max-w-5xl mx-auto py-10 px-6 md:px-20 rounded-3xl absolute top-[-140px] left-0 right-0 z-10">
+      {/* <div className="bg-slate-500 text-white max-w-5xl mx-auto py-10 px-6 md:px-20 rounded-3xl absolute top-[-140px] left-0 right-0 z-10">
         <div className="flex flex-col md:flex-row items-center justify-between">
-          {/* Left - Image */}
           <div className="mb-6 md:mb-0">
             <img src="https://salt.tikicdn.com/cache/w500/ts/upload/c0/8b/46/c3f0dc850dd93bfa7af7ada0cbd75dc0.png" alt="Store Logo" className="w-36" />
           </div>
 
-          {/* Right - Subscription */}
           <div className="text-center md:text-left">
             <h2 className="text-2xl font-bold">
               Đăng ký nhận bản tin và nhận ưu đãi độc quyền từ cửa hàng!
@@ -29,10 +27,10 @@ export default function Footer() {
             </p>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Footer Content */}
-      <div className="w-full bg-gray-100 mx-auto px-6 md:px-20 py-10 grid grid-cols-1 md:grid-cols-4 gap-6 pt-32"> {/* Add padding-top to make space for subscription */}
+      <div className="w-full bg-gray-100 mx-auto px-6 md:px-20 py-10 grid grid-cols-1 md:grid-cols-4 gap-6 "> {/* Add padding-top to make space for subscription */}
         {/* Company Info */}
         <div>
           <h3 className="text-lg font-bold flex items-center">
@@ -87,7 +85,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Section */}
-      <div className="border-t py-4 text-center text-sm text-white">
+      <div className="py-4 text-center text-sm text-black">
         <p>©Copyright 2025 by Leo-UI. All rights reserved</p>
         <div className="mt-2 flex justify-center space-x-6">
           <a href="#" className="hover:underline">Privacy Policy</a>

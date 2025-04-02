@@ -4,7 +4,7 @@ import './App.css'
 
 export default function App() {
   return (
-  <div className="bg-amber-600">
+  <div className="bg-gray-200">
   <MainRoutes />
   </div>
   )

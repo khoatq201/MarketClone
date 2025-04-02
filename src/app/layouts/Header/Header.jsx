@@ -40,12 +40,13 @@ const Header = () => {
           <div className="flex w-[30%] justify-center gap-5">
             <button className="text-blue-700 text-[18px] flex gap-2 cursor-pointer hover:bg-blue-600/20 w-35 h-10 items-center justify-center rounded-2xl"><House /> Trang chủ</button>
             <button className="text-blue-700 text-[18px] flex gap-2 cursor-pointer hover:bg-blue-600/20 w-30 h-10 items-center justify-center rounded-2xl"><Smile /> Tài Khoản</button>
-            <button className="relative text-blue-700 text-[18px] flex gap-2 cursor-pointer hover:bg-blue-600/20 w-13 h-10 items-center justify-center rounded-2xl">
+            <Link to={"/cart"}><button className="relative text-blue-700 text-[18px] flex gap-2 cursor-pointer hover:bg-blue-600/20 w-13 h-10 items-center justify-center rounded-2xl">
               <ShoppingCart />
               <span className="absolute top-0 right-0 bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center animate-bounce">
                 0
               </span>
             </button>
+            </Link>
           </div>
         </div>
       </div>
