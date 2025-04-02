@@ -53,6 +53,7 @@ export default function FlashSale() {
 
                     {items.map((item, index) => (
                         <SwiperSlide key={index}>
+
                             <div className='flex flex-col justify-center items-center gap-3 relative'>
                                 <img src={item?.product?.thumbnail_url}></img>
                                 <p className='text-red-500 text-[17px]'>{item.special_price.toLocaleString()} đ</p>
@@ -60,10 +61,13 @@ export default function FlashSale() {
                                     <div className='text-red-500 font-bold'>-{item.discount_percent}%</div>
                                 </div>
                                 <div className='w-full bg-gray-400 rounded-2xl'>
-                                    <div className={`h-3 rounded-2xl flex justify-center 
-                                    ${item.progress.status === 'progress-bar-info' ? `bg-orange-400 w-${item?.progress?.qty_ordered}/${item?.progress?.qty}`
-                                            : item.progress.status === 'progress-bar-success'
-                                                ? 'bg-green-400 w-3' : 'bg-red-500 w-full'}`}></div>
+                                    {console.log(item?.progress?.qty_ordered / item?.progress?.qty)}
+                                    <div
+                                        className="h-3 rounded-2xl flex justify-center bg-green-500"
+                                        style={{
+                                            width: `${(item?.progress?.qty_ordered / item?.progress?.qty) * 100}%`
+                                        }}
+                                    ></div>
                                 </div>
                                 <div className='w-full h-7 flex justify-center rounded-2xl bg-gray-300'>{item.progress.progress_text}</div>
 

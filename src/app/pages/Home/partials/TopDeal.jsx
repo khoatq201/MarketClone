@@ -2,7 +2,7 @@ import axios from 'axios'
 import React, { useEffect, useState } from 'react'
 import "swiper/css";
 import "swiper/css/navigation";
-import ShowProduct from './Swiper/ShowProduct';
+import ShowProduct from '../../../modules/Swiper/ShowProduct';
 
 export default function TopDeal() {
 
