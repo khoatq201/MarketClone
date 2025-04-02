@@ -14,6 +14,7 @@ import { CSSTransition, TransitionGroup } from "react-transition-group";
 // Thêm import để sử dụng dữ liệu reviews
 import { use } from "react";
 import { useParams } from "react-router-dom";
+import SellerCoupons from "./components/SellerCoupons";
 
 const Detail = () => {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
@@ -29,8 +30,20 @@ const Detail = () => {
   const [productData, setProductData] = useState({});
   const [pdpData, setPdpData] = useState({});
   const [sellerData, setSellerData] = useState({});
-  const [seller_id, setSeller_id] = useState(null);
   const [comments, setComments] = useState([]);
+  const [reviewData, setReviewData] = useState({
+    rating_average: 5,
+    reviews_count: 0,
+    stars: {
+      1: { count: 0, percent: 0 },
+      2: { count: 0, percent: 0 },
+      3: { count: 0, percent: 0 },
+      4: { count: 0, percent: 0 },
+      5: { count: 0, percent: 0 },
+    },
+    review_photo: { total: 0, total_photo: 0 },
+  });
+  const [reviewImages, setReviewImages] = useState([]);
   const [currentPageComment, setCurrentPageComment] = useState(1);
   const [totalPagesComment, setTotalPagesComment] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -41,7 +54,7 @@ const Detail = () => {
 
   const handleNextPageComment = () => {
     if (currentPageComment < totalPagesComment)
-      setCurrentPage((prev) => prev + 1);
+      setCurrentPageComment((prev) => prev + 1);
   };
 
   useEffect(() => {
@@ -119,18 +132,70 @@ const Detail = () => {
         `https://tiki.vn/api/v2/reviews?limit=5&include=comments,contribute_info,attribute_vote_summary&sort=score%7Cdesc,id%7Cdesc,stars%7Call&page=${page}&spid=${id2}&product_id=${id}&seller_id=${productData.current_seller.id}`
       );
       const data = await response.json();
-      console.log(data);
-      setComments(data.data);
-      setTotalPagesComment(data.paging.last_page);
+      console.log("Reviews data:", data);
+
+      if (data && data.data) {
+        setComments(data.data);
+        setReviewData({
+          rating_average: data.rating_average || 5,
+          reviews_count: data.reviews_count || 0,
+          stars: data.stars || {
+            1: { count: 0, percent: 0 },
+            2: { count: 0, percent: 0 },
+            3: { count: 0, percent: 0 },
+            4: { count: 0, percent: 0 },
+            5: { count: 0, percent: 0 },
+          },
+          review_photo: data.review_photo || { total: 0, total_photo: 0 },
+        });
+        setTotalPagesComment(data.paging.last_page);
+      }
     } catch (error) {
       console.error("Error fetching comments:", error);
+      setComments([]);
+      setTotalPagesComment(1);
     } finally {
       setLoading(false);
     }
   };
+
+  const fetchReviewImages = async () => {
+    if (!productData?.current_seller?.id) {
+      console.warn("Seller ID is not available yet.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `https://tiki.vn/api/v2/reviews?product_id=${id}&include=comments&page=1&limit=-1&top=true&spid=${id2}&seller_id=${productData.current_seller.id}`
+      );
+      const data = await response.json();
+      console.log("Review images data:", data);
+
+      // Extract all images from all reviews
+      const allImages = [];
+      if (data) {
+        data.forEach((review) => {
+          if (review.images && review.images.length > 0) {
+            review.images.forEach((img) => {
+              allImages.push(img);
+            });
+          }
+        });
+      }
+      setReviewImages(allImages);
+    } catch (error) {
+      console.error("Error fetching review images:", error);
+    }
+  };
+
   useEffect(() => {
-    fetchComments(currentPageComment);
+    if (productData?.current_seller?.id) {
+      fetchComments(currentPageComment);
+      fetchReviewImages();
+    }
   }, [productData, currentPageComment]);
+
   const similarProducts =
     pdpData?.widgets?.find((widget) => widget.code === "similar_products")
       ?.items || [];
@@ -382,7 +447,7 @@ const Detail = () => {
                                 fill="currentColor"
                                 viewBox="0 0 24 24"
                               >
-                                <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976-2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                               </svg>
                             </div>
                           </div>
@@ -458,6 +523,13 @@ const Detail = () => {
                   </div>
                 </div>
                 <DeliveryInfo />
+                <div className="mb-4 bg-gray-100">
+                  <SellerCoupons
+                    productId={id2}
+                    sellerId={productData?.current_seller?.id}
+                    loading={!isDataLoaded}
+                  />
+                </div>
                 {/* Phần Sản phẩm tương tự */}
                 <div className="mt-6">
                   <h3 className="font-medium text-gray-900 mb-4 text-lg">
@@ -646,7 +718,7 @@ const Detail = () => {
                                       strokeLinecap="round"
                                       strokeLinejoin="round"
                                       strokeWidth={2}
-                                      d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976-2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+                                      d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
                                     />
                                   </svg>
                                 ))}
@@ -919,10 +991,219 @@ const Detail = () => {
             {/* Row 2: Phần đánh giá/comment sản phẩm */}
             <div className="bg-white rounded-sm p-4 border border-gray-200">
               <h2 className="text-xl font-medium text-gray-900 mb-4">
-                Đánh giá sản phẩm
+                Khách hàng đánh giá
               </h2>
+
+              {/* Main grid layout */}
+              <div className="grid grid-cols-2 gap-0 mb-6 relative">
+                {/* Đường phân cách dọc ở giữa */}
+                <div className="absolute top-0 bottom-0 left-1/2 -ml-px w-px bg-gray-200"></div>
+
+                {/* Left column - Overview and star ratings */}
+                <div className="pl-2 pr-8">
+                  <div className="text-base font-medium mb-3">Tổng quan</div>
+                  <div className="flex items-center mb-5">
+                    <div className="text-6xl font-bold mr-3">
+                      {reviewData.rating_average.toFixed(1)}
+                    </div>
+                    <div>
+                      {/* Sao với tô màu theo giá trị thập phân */}
+                      <div className="flex mb-1">
+                        {[...Array(5)].map((_, index) => {
+                          const starValue = Math.min(
+                            Math.max(reviewData.rating_average - index, 0),
+                            1
+                          );
+                          return (
+                            <div key={index} className="relative w-5 h-5">
+                              {/* Ngôi sao xám làm nền */}
+                              <svg
+                                className="w-5 h-5 text-gray-300 absolute"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                              </svg>
+                              {/* Ngôi sao vàng với độ lấp đầy tương ứng */}
+                              <div
+                                className="absolute top-0 left-0 overflow-hidden"
+                                style={{ width: `${starValue * 100}%` }}
+                              >
+                                <svg
+                                  className="w-5 h-5 text-yellow-400"
+                                  fill="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                </svg>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        ({reviewData.reviews_count} đánh giá)
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Star ratings section - thanh rating bar nhỏ hơn về chiều cao */}
+                  <div>
+                    {/* 5 stars row */}
+                    <div className="flex items-center mb-2.5">
+                      <div className="flex items-center w-[90px]">
+                        <div className="text-yellow-400 flex">
+                          {[...Array(5)].map((_, i) => (
+                            <svg
+                              key={i}
+                              className="w-4 h-4"
+                              fill="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                            </svg>
+                          ))}
+                        </div>
+                      </div>
+                      <div
+                        className="flex-grow bg-gray-200 rounded-full h-1.5 mx-2"
+                        style={{ maxWidth: "280px" }}
+                      >
+                        <div
+                          className="bg-yellow-400 h-1.5 rounded-full"
+                          style={{
+                            width: `${reviewData.stars[5]?.percent || 0}%`,
+                          }}
+                        ></div>
+                      </div>
+                      <div className="text-sm text-gray-600 w-8 text-right">
+                        {reviewData.stars[5]?.count || 0}
+                      </div>
+                    </div>
+
+                    {/* Các thanh rating khác */}
+                    {[4, 3, 2, 1].map((rating) => (
+                      <div key={rating} className="flex items-center mb-2.5">
+                        <div className="flex items-center w-[90px]">
+                          <div className="flex">
+                            <div className="text-yellow-400 flex">
+                              {[...Array(rating)].map((_, i) => (
+                                <svg
+                                  key={i}
+                                  className="w-4 h-4"
+                                  fill="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                </svg>
+                              ))}
+                            </div>
+                            <div className="text-gray-300 flex">
+                              {[...Array(5 - rating)].map((_, i) => (
+                                <svg
+                                  key={i}
+                                  className="w-4 h-4"
+                                  fill="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                </svg>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          className="flex-grow bg-gray-200 rounded-full h-1.5 mx-2"
+                          style={{ maxWidth: "280px" }}
+                        >
+                          <div
+                            className="bg-yellow-400 h-1.5 rounded-full"
+                            style={{
+                              width: `${
+                                reviewData.stars[rating]?.percent || 0
+                              }%`,
+                            }}
+                          ></div>
+                        </div>
+                        <div className="text-sm text-gray-600 w-8 text-right">
+                          {reviewData.stars[rating]?.count || 0}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right column - Image gallery */}
+                <div className="pl-8 pr-2">
+                  <div className="flex justify-between items-center mb-2">
+                    <div className="text-base font-medium">
+                      Tất cả hình ảnh ({reviewImages.length || 0})
+                    </div>
+                    <a
+                      href="#"
+                      className="text-blue-600 text-sm hover:underline"
+                    >
+                      Xem tất cả
+                    </a>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {reviewImages.slice(0, 6).map((img, idx) => (
+                      <div
+                        key={idx}
+                        className="relative overflow-hidden rounded-md border border-gray-100"
+                        style={{ height: "85px", width: "85px" }}
+                      >
+                        <img
+                          src={img.full_path}
+                          alt={`Review image ${idx}`}
+                          className="absolute inset-0 h-full w-full object-cover hover:opacity-90 cursor-pointer"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Đường ngăn cách trên phần lọc */}
+              <div className="h-px bg-gray-200 mb-4"></div>
+
+              {/* Filter options */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                <span className="text-gray-700 mr-2">Lọc theo:</span>
+                <button className="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-sm">
+                  Mới nhất
+                </button>
+                <button className="px-3 py-1 rounded-full border border-gray-300 text-sm">
+                  Có hình ảnh
+                </button>
+                <button className="px-3 py-1 rounded-full border border-gray-300 text-sm">
+                  Đã mua hàng
+                </button>
+                <button className="px-3 py-1 rounded-full border border-gray-300 text-sm">
+                  5 sao
+                </button>
+                <button className="px-3 py-1 rounded-full border border-gray-300 text-sm">
+                  4 sao
+                </button>
+                <button className="px-3 py-1 rounded-full border border-gray-300 text-sm">
+                  3 sao
+                </button>
+                <button className="px-3 py-1 rounded-full border border-gray-300 text-sm">
+                  2 sao
+                </button>
+                <button className="px-3 py-1 rounded-full border border-gray-300 text-sm">
+                  1 sao
+                </button>
+              </div>
+
+              {/* Đường ngăn cách dưới phần lọc */}
+              <div className="h-px bg-gray-200 mb-4"></div>
+
+              {/* Comments list - Keep the existing code */}
               {loading ? (
                 <p>Đang tải...</p>
+              ) : comments.length === 0 ? (
+                <p>Chưa có đánh giá nào cho sản phẩm này.</p>
               ) : (
                 <>
                   {comments.map((comment) => (
@@ -930,55 +1211,194 @@ const Detail = () => {
                       key={comment.id}
                       className="border-b border-gray-200 pb-4 mb-4"
                     >
-                      <div className="flex items-center gap-2 mb-2">
-                        <img
-                          src={
-                            comment.created_by.avatar_url.startsWith("//")
-                              ? `https:${comment.created_by.avatar_url}`
-                              : comment.created_by.avatar_url
-                          }
-                          alt={comment.created_by.name}
-                          className="w-10 h-10 rounded-full"
-                        />
-                        <div>
+                      <div className="flex items-start">
+                        <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 mr-3 flex-shrink-0">
+                          {comment.created_by?.avatar_url ? (
+                            <img
+                              src={
+                                comment.created_by.avatar_url.startsWith("//")
+                                  ? `https:${comment.created_by.avatar_url}`
+                                  : comment.created_by.avatar_url
+                              }
+                              alt={comment.created_by.name}
+                              className="w-10 h-10 rounded-full"
+                            />
+                          ) : (
+                            comment.created_by?.name?.charAt(0) || "U"
+                          )}
+                        </div>
+
+                        <div className="flex-1">
                           <div className="font-medium">
-                            {comment.created_by.name}
+                            {comment.created_by?.name}
                           </div>
                           <div className="text-sm text-gray-500">
+                            {
+                              comment.created_by?.contribute_info?.summary
+                                ?.joined_time
+                            }
+                          </div>
+
+                          <div className="flex items-center mt-1 mb-2">
+                            <div className="flex text-yellow-400">
+                              {Array(5)
+                                .fill(0)
+                                .map((_, idx) => (
+                                  <svg
+                                    key={idx}
+                                    className="w-4 h-4"
+                                    fill="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                  </svg>
+                                ))}
+                            </div>
+                            <span className="ml-2">{comment.title}</span>
+
+                            {comment.attributes?.includes("Mua từ nhà bán") && (
+                              <div className="ml-2 bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full flex items-center">
+                                <svg
+                                  className="w-3 h-3 mr-1"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M5 13l4 4L19 7"
+                                  />
+                                </svg>
+                                Đã mua hàng
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="text-gray-700 mb-2">
+                            {comment.timeline?.content || comment.content}
+                          </div>
+
+                          {/* Display images if any */}
+                          {comment.images && comment.images.length > 0 && (
+                            <div className="flex gap-2 mb-3">
+                              {comment.images.map((img, idx) => (
+                                <img
+                                  key={idx}
+                                  src={img.full_path}
+                                  className="w-16 h-16 object-cover rounded-md"
+                                  alt={`Review ${idx}`}
+                                />
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="text-sm text-gray-500 mb-2">
+                            Đánh giá vào{" "}
                             {new Date(
                               comment.created_at * 1000
-                            ).toLocaleDateString("vi-VN")}
+                            ).toLocaleDateString("vi-VN")}{" "}
+                            •{" "}
+                            {comment.timeline?.explain?.replace(
+                              "Khi viết đánh giá, khách hàng ",
+                              ""
+                            )}
                           </div>
+
+                          <div className="flex items-center gap-2">
+                            <button className="flex items-center gap-1 text-gray-500 text-sm">
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905a3.61 3.61 0 01-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
+                                />
+                              </svg>
+                              {comment.thank_count}
+                            </button>
+                            <button className="flex items-center gap-1 text-gray-500 text-sm">
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                                />
+                              </svg>
+                              {comment.comment_count}
+                            </button>
+                            <button className="flex items-center gap-1 text-gray-500 text-sm ml-auto">
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                                />
+                              </svg>
+                              Chia sẻ
+                            </button>
+                          </div>
+
+                          {/* Seller responses */}
+                          {comment.comments && comment.comments.length > 0 && (
+                            <div className="mt-4 pl-4 border-l-2 border-gray-200">
+                              {comment.comments.map((reply) => (
+                                <div key={reply.id} className="mb-2">
+                                  <div className="flex items-center gap-2">
+                                    <img
+                                      src={reply.avatar_url}
+                                      alt={reply.fullname}
+                                      className="w-6 h-6 rounded-full"
+                                    />
+                                    <span className="font-medium text-sm">
+                                      {reply.fullname}
+                                    </span>
+                                    <span className="text-xs text-blue-500">
+                                      <svg
+                                        className="w-4 h-4 inline"
+                                        fill="currentColor"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                      </svg>
+                                    </span>
+                                    <span className="text-xs text-gray-500">
+                                      {new Date(
+                                        reply.create_at * 1000
+                                      ).toLocaleDateString("vi-VN")}
+                                    </span>
+                                  </div>
+                                  <p className="text-sm text-gray-700 mt-1">
+                                    {reply.content}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
-                      <h3 className="font-medium mb-2">{comment.title}</h3>
-                      <p className="text-gray-600 mb-2">
-                        {comment.timeline?.content || ""}
-                      </p>
-                      {comment.comments?.map((reply) => (
-                        <div
-                          key={reply.id}
-                          className="pl-4 border-l border-gray-300 mt-2"
-                        >
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={reply.avatar_url}
-                              alt={reply.fullname}
-                              className="w-8 h-8 rounded-full"
-                            />
-                            <div>
-                              <span className="font-medium">
-                                {reply.fullname}
-                              </span>
-                              <p className="text-sm text-gray-600">
-                                {reply.content}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
                     </div>
                   ))}
+
+                  {/* Pagination - Keep the existing code */}
                   <div className="flex justify-between items-center mt-4">
                     <button
                       onClick={handlePrevPageComment}
