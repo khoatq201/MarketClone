@@ -61,7 +61,7 @@ export default function ShowProduct({ data }) {
                                 <hr></hr>
                                 {item?.badges_new?.[0]?.text != undefined ? (
                                     <div className='flex gap-2 items-center'>
-                                        <img className='h-6' src={item?.badges_new?.[0]?.icon}></img>
+                                        <img className='h-5 w-auto' src={item?.badges_new?.[0]?.icon}></img>
                                         <div className='text-[13px]'>
                                             {item?.badges_new?.[0]?.text}
                                         </div>
