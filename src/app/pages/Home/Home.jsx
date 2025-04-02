@@ -8,6 +8,7 @@ import Import from './partials/Import'
 import MaybeYouLike from './partials/MaybeYouLike'
 import Category from './partials/Category'
 import Recommend from './partials/Recommend'
+import Commercial from './partials/Commercial'
 
 export default function Home() {
   return (
@@ -38,6 +39,10 @@ export default function Home() {
 
         <div className='bg-white p-5 rounded-2xl'>
           <Import />
+        </div>
+
+        <div className='bg-white p-5 rounded-2xl'>
+          <Commercial />
         </div>
 
         <div className='bg-white p-5 rounded-2xl'>
