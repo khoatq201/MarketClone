@@ -42,9 +42,11 @@ const Header = () => {
             <SearchBar />
           </div>
           <div className="flex w-[30%] justify-center gap-5">
+            <Link to={"/"}>
             <button className="text-blue-700 text-[18px] flex gap-2 cursor-pointer hover:bg-blue-600/20 w-35 h-10 items-center justify-center rounded-2xl">
               <House /> Trang chủ
             </button>
+            </Link>
             <button className="text-blue-700 text-[18px] flex gap-2 cursor-pointer hover:bg-blue-600/20 w-30 h-10 items-center justify-center rounded-2xl">
               <Smile /> Tài Khoản
             </button>

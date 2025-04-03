@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 // Import Swiper
 import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode, Navigation, Thumbs } from "swiper/modules";
@@ -13,8 +13,102 @@ import DeliveryInfo from "./components/DeliveryInfo";
 import { CSSTransition, TransitionGroup } from "react-transition-group";
 // Thêm import để sử dụng dữ liệu reviews
 import { use } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import SellerCoupons from "./components/SellerCoupons";
+
+const AdditionalServices = ({ services }) => {
+  if (!services || services.length === 0) return null;
+
+  return (
+    <div className="bg-white p-4 rounded-sm mt-4">
+      <h3 className="font-medium text-gray-900 mb-3">Dịch vụ bổ sung</h3>
+      <ul className="divide-y divide-gray-100">
+        {services.map((service, index) => (
+          <li key={index} className="flex justify-between items-center py-2">
+            <div className="flex items-center gap-2">
+              <img src={service.icon} alt={service.name} className="w-8 h-8" />
+              <span className="text-gray-800">{service.display_text}</span>
+            </div>
+            <a href={service.url} className="text-blue-600 hover:underline">
+              Đăng ký
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+const ProductOptions = ({ options }) => {
+  const [selectedOptions, setSelectedOptions] = useState({});
+
+  const handleOptionClick = (optionName, value) => {
+    setSelectedOptions((prev) => ({
+      ...prev,
+      [optionName]: value,
+    }));
+  };
+
+  if (!options || options.length === 0) return null;
+
+  return (
+    <div className="bg-white p-4 rounded-sm mt-4">
+      <h3 className="font-medium text-gray-900 mb-3">Lựa chọn sản phẩm</h3>
+      {options.map((option, index) => (
+        <div key={index} className="mb-4">
+          <h4 className="text-gray-800 mb-2">{option.name}</h4>
+          <div className="flex gap-2">
+            {option.values.map((value, idx) => (
+              <div
+                key={idx}
+                onClick={() => handleOptionClick(option.name, value.label)}
+                className={`flex items-center gap-2 border p-2 rounded cursor-pointer hover:bg-gray-100 ${
+                  selectedOptions[option.name] === value.label
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-gray-300"
+                }`}
+              >
+                {value.image && (
+                  <img
+                    src={value.image}
+                    alt={value.label}
+                    className="w-8 h-8"
+                  />
+                )}
+                <span>{value.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const GiftOptions = ({ gifts }) => {
+  if (!gifts || gifts.length === 0) return null;
+
+  return (
+    <div className="bg-white p-4 rounded-sm mt-4">
+      <h3 className="font-medium text-gray-900 mb-3">Quà tặng kèm</h3>
+      <ul className="divide-y divide-gray-100">
+        {gifts.map((gift, index) => (
+          <li key={index} className="flex items-center gap-4 py-2">
+            <img
+              src={gift.thumbnail_url}
+              alt={gift.name}
+              className="w-16 h-16 object-cover rounded"
+            />
+            <div>
+              <h4 className="text-gray-800">{gift.name}</h4>
+              <span className="text-red-500">{gift.price} ₫</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 const Detail = () => {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
@@ -47,6 +141,7 @@ const Detail = () => {
   const [currentPageComment, setCurrentPageComment] = useState(1);
   const [totalPagesComment, setTotalPagesComment] = useState(1);
   const [loading, setLoading] = useState(false);
+  const intervalRef = useRef(null);
 
   const handlePrevPageComment = () => {
     if (currentPageComment > 1) setCurrentPageComment((prev) => prev - 1);
@@ -63,13 +158,17 @@ const Detail = () => {
         (widget) => widget.code === "banner_under_thumbnail"
       ) || [];
 
-    const timer = setInterval(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+
+    intervalRef.current = setInterval(() => {
       setCurrentSlide((prev) =>
         prev === bannerItems.length - 1 ? 0 : prev + 1
       );
     }, 3000);
 
-    return () => clearInterval(timer);
+    return () => clearInterval(intervalRef.current);
   }, [pdpData]);
   useEffect(() => {
     const fetchPdpData = async () => {
@@ -283,6 +382,36 @@ const Detail = () => {
     );
   };
 
+  const handleAddToCart = () => {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const existingCart = cart.find(
+      (item) => item.id === id && item.id2 === id2
+    );
+    if (existingCart) {
+      alert("Sản phẩm đã tồn tại trong giỏ hàng!");
+      return;
+    }
+    const newItem = {
+      id,
+      id2,
+      short_description: productData.short_description,
+      original_price: productData.original_price,
+      price: productData.price,
+      img_url: productData.images[0].base_url,
+      product_links: productData.product_links,
+      seller_id: productData.current_seller?.id,
+      seller_name: productData.current_seller?.name,
+      seller_logo: sellerData.data.seller?.icon,
+      seller_url: productData.current_seller?.link,
+      name: productData.name,
+      quantity: quantity,
+    };
+
+    cart.push(newItem);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    alert("Sản phẩm đã được thêm vào giỏ hàng!");
+  };
+
   return (
     <div className="bg-gray-100 min-h-screen py-4">
       <div className="mx-[10px]">
@@ -293,7 +422,7 @@ const Detail = () => {
             <div className="flex gap-4">
               {/* Cột trái - Hình ảnh sản phẩm - thêm sticky */}
               <div
-                className="w-[450px] self-start sticky top-4"
+                className="w-[350px] self-start sticky top-4 hide-scrollbar"
                 style={{ maxHeight: "calc(100vh - 32px)" }}
               >
                 <div className="bg-white rounded-sm p-4 h-fit">
@@ -380,9 +509,12 @@ const Detail = () => {
               </div>
 
               {/* Cột giữa - Thông tin sản phẩm */}
-              <div className="flex-1 bg-white rounded-sm p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="flex items-center gap-2">
+              <div
+                className="flex-1 bg-white rounded-sm p-4"
+                style={{ maxWidth: "700px" }}
+              >
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
                     {productData?.badges_v3?.map((badge, index) => (
                       <img
                         key={index}
@@ -392,7 +524,7 @@ const Detail = () => {
                       />
                     ))}
                   </div>
-                  <span className="text-gray-500">
+                  <span className="text-gray-500 flex-wrap">
                     {productData?.authors ? "Tác Giả: " : "Thương Hiệu: "}
                     <span className="text-blue-600 hover:text-blue-800 cursor-pointer">
                       {productData?.brand?.name ||
@@ -402,7 +534,10 @@ const Detail = () => {
                     </span>
                   </span>
                 </div>
-                <h1 className="text-xl leading-7 mb-2">{productData?.name}</h1>
+                <h1 className="text-xl leading-7 mb-2 line-clamp-2 overflow-hidden text-ellipsis">
+                  {productData?.name}
+                </h1>
+
                 <div className="flex items-center gap-4 mb-4">
                   <div className="flex items-center gap-1">
                     <span className="text-yellow-400 font-medium">
@@ -522,14 +657,20 @@ const Detail = () => {
                     )}
                   </div>
                 </div>
+                <ProductOptions options={productData.configurable_options} />
                 <DeliveryInfo />
-                <div className="mb-4 bg-gray-100">
+                <GiftOptions gifts={productData.product_links} />
+                <div className="mb-4">
                   <SellerCoupons
                     productId={id2}
                     sellerId={productData?.current_seller?.id}
                     loading={!isDataLoaded}
                   />
                 </div>
+                {/* Additional Services Section */}
+                <AdditionalServices
+                  services={productData?.installment_info_v3}
+                />
                 {/* Phần Sản phẩm tương tự */}
                 <div className="mt-6">
                   <h3 className="font-medium text-gray-900 mb-4 text-lg">
@@ -545,8 +686,9 @@ const Detail = () => {
                         >
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             {paginatedItems.map((item) => (
-                              <div
+                              <Link
                                 key={item.id}
+                                to={`/productDetail/${item.id}/${item.default_spid}`}
                                 className="product-card bg-white rounded-sm p-3 border border-gray-200 hover:shadow-md transition-shadow"
                               >
                                 <div className="relative aspect-square mb-3">
@@ -555,7 +697,7 @@ const Detail = () => {
                                     alt={item.name}
                                     className="w-full h-full object-contain rounded-sm"
                                   />
-                                  {item.discount_rate && (
+                                  {item.discount_rate > 0 && (
                                     <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">
                                       -{item.discount_rate}%
                                     </span>
@@ -564,15 +706,16 @@ const Detail = () => {
                                 <h4 className="text-sm font-medium text-gray-900 line-clamp-2 mb-1">
                                   {item.name}
                                 </h4>
-                                <div className="flex items-center gap-2 mb-1">
+                                <div className="flex flex-col mb-1">
                                   <span className="text-red-500 font-medium text-sm">
                                     {formatPrice(item.price)}
                                   </span>
-                                  {item.discount_rate && (
-                                    <span className="text-gray-500 line-through text-xs">
-                                      {formatPrice(item.list_price)}
-                                    </span>
-                                  )}
+                                  {item.discount_rate > 0 &&
+                                    item.price !== item.list_price && (
+                                      <span className="text-gray-500 line-through text-xs">
+                                        {formatPrice(item.list_price)}
+                                      </span>
+                                    )}
                                 </div>
                                 <div className="flex items-center gap-1">
                                   <div className="flex text-yellow-400">
@@ -601,7 +744,7 @@ const Detail = () => {
                                     ({item.review_count || 0})
                                   </span>
                                 </div>
-                              </div>
+                              </Link>
                             ))}
                           </div>
                         </CSSTransition>
@@ -671,8 +814,9 @@ const Detail = () => {
                     <>
                       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {paginatedTopDeals.map((deal) => (
-                          <div
+                          <Link
                             key={deal.id}
+                            to={`/productDetail/${deal.id}/${deal.default_spid}`}
                             className="product-card bg-white rounded-sm p-3 border border-gray-200 hover:shadow-md transition-shadow"
                           >
                             <div className="relative aspect-square mb-3">
@@ -681,7 +825,7 @@ const Detail = () => {
                                 alt={deal.name}
                                 className="w-full h-full object-contain rounded-sm"
                               />
-                              {deal.discount_rate && (
+                              {deal.discount_rate > 0 && (
                                 <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">
                                   -{deal.discount_rate}%
                                 </span>
@@ -690,15 +834,16 @@ const Detail = () => {
                             <h4 className="text-sm font-medium text-gray-900 line-clamp-2 mb-1">
                               {deal.name}
                             </h4>
-                            <div className="flex items-center gap-2 mb-1">
+                            <div className="flex flex-col mb-1">
                               <span className="text-red-500 font-medium text-sm">
                                 {formatPrice(deal.price)}
                               </span>
-                              {deal.discount_rate && (
-                                <span className="text-gray-500 line-through text-xs">
-                                  {formatPrice(deal.list_price)}
-                                </span>
-                              )}
+                              {deal.discount_rate > 0 &&
+                                deal.price !== deal.list_price && (
+                                  <span className="text-gray-500 line-through text-xs">
+                                    {formatPrice(deal.list_price)}
+                                  </span>
+                                )}
                             </div>
                             <div className="flex items-center gap-1">
                               <div className="flex text-yellow-400">
@@ -727,7 +872,7 @@ const Detail = () => {
                                 ({deal.review_count || 0})
                               </span>
                             </div>
-                          </div>
+                          </Link>
                         ))}
                       </div>
                       <div className="flex justify-center mt-4 gap-2">
@@ -1433,7 +1578,7 @@ const Detail = () => {
 
           {/* Cột phải - Nhà cung cấp, số lượng, và nút đặt hàng */}
           <div
-            className="w-[350px] bg-white rounded-sm p-4 border border-gray-200 self-start sticky top-4 "
+            className="w-[300px] bg-white rounded-sm p-4 border border-gray-200 self-start sticky top-4 "
             style={{ maxHeight: "calc(100vh - 32px)", overflowY: "auto" }}
           >
             {/* Seller Section */}
@@ -1444,14 +1589,17 @@ const Detail = () => {
                 className="w-10 h-10 rounded-full border border-gray-200"
               />
               <div className="flex flex-col">
-                <p className="text-gray-700 font-medium flex items-center gap-2">
+                <Link
+                  to={sellerData?.data?.seller?.url}
+                  className="text-gray-700 font-medium flex items-center gap-2"
+                >
                   {sellerData?.data?.seller?.name || "Tiki Trading"}
                   <img
                     src={sellerData.data?.seller?.badge_img?.url}
                     alt="Official Badge"
                     className="w-15 h-5"
                   />
-                </p>
+                </Link>
                 <p className="text-gray-500 text-sm flex items-center gap-1">
                   {sellerData?.data?.seller?.info[0]?.title}
                   <svg
@@ -1505,7 +1653,10 @@ const Detail = () => {
               <button className="w-full bg-red-500 text-white py-3 rounded-sm font-medium hover:bg-red-600">
                 Mua ngay
               </button>
-              <button className="w-full border border-blue-500 text-blue-500 py-3 rounded-sm font-medium hover:bg-blue-50">
+              <button
+                onClick={handleAddToCart}
+                className="w-full border border-blue-500 text-blue-500 py-3 rounded-sm font-medium hover:bg-blue-50"
+              >
                 Thêm vào giỏ
               </button>
               <button className="w-full border border-gray-300 text-gray-700 py-3 rounded-sm font-medium hover:bg-gray-100">
