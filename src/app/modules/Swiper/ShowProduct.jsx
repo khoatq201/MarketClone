@@ -6,6 +6,7 @@ import { Swiper, SwiperSlide } from 'swiper/react'
 
 export default function ShowProduct({ data }) {
   const [isHovered, setIsHovered] = useState(false);
+  
   return (
     <div onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)} >

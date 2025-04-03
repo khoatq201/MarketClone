@@ -9,6 +9,7 @@ import MaybeYouLike from './partials/MaybeYouLike'
 import Category from './partials/Category'
 import Recommend from './partials/Recommend'
 import Commercial from './partials/Commercial'
+import SkeletonProduct from '../../modules/Skeleton/SkeletonProduct'
 
 export default function Home() {
   return (
@@ -21,6 +22,11 @@ export default function Home() {
           <Carousel />
         </div>
 
+        <div className='grid grid-cols-2 gap-3'>
+          {Array.from({ length: 2 }, (_, index) => (
+            <SkeletonProduct key={index} type='carousel'/>
+          ))}
+        </div>
         <div className='bg-white p-5 rounded-2xl'>
           <QuickLink />
         </div>
