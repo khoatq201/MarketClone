@@ -382,6 +382,36 @@ const Detail = () => {
     );
   };
 
+  const handleAddToCart = () => {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const existingCart = cart.find(
+      (item) => item.id === id && item.id2 === id2
+    );
+    if (existingCart) {
+      alert("Sản phẩm đã tồn tại trong giỏ hàng!");
+      return;
+    }
+    const newItem = {
+      id,
+      id2,
+      short_description: productData.short_description,
+      original_price: productData.original_price,
+      price: productData.price,
+      img_url: productData.images[0].base_url,
+      product_links: productData.product_links,
+      seller_id: productData.current_seller?.id,
+      seller_name: productData.current_seller?.name,
+      seller_logo: sellerData.data.seller?.icon,
+      seller_url: productData.current_seller?.link,
+      name: productData.name,
+      quantity: quantity,
+    };
+
+    cart.push(newItem);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    alert("Sản phẩm đã được thêm vào giỏ hàng!");
+  };
+
   return (
     <div className="bg-gray-100 min-h-screen py-4">
       <div className="mx-[10px]">
@@ -392,7 +422,7 @@ const Detail = () => {
             <div className="flex gap-4">
               {/* Cột trái - Hình ảnh sản phẩm - thêm sticky */}
               <div
-                className="w-[450px] self-start sticky top-4 hide-scrollbar"
+                className="w-[350px] self-start sticky top-4 hide-scrollbar"
                 style={{ maxHeight: "calc(100vh - 32px)" }}
               >
                 <div className="bg-white rounded-sm p-4 h-fit">
@@ -483,8 +513,8 @@ const Detail = () => {
                 className="flex-1 bg-white rounded-sm p-4"
                 style={{ maxWidth: "700px" }}
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
                     {productData?.badges_v3?.map((badge, index) => (
                       <img
                         key={index}
@@ -494,7 +524,7 @@ const Detail = () => {
                       />
                     ))}
                   </div>
-                  <span className="text-gray-500">
+                  <span className="text-gray-500 flex-wrap">
                     {productData?.authors ? "Tác Giả: " : "Thương Hiệu: "}
                     <span className="text-blue-600 hover:text-blue-800 cursor-pointer">
                       {productData?.brand?.name ||
@@ -667,7 +697,7 @@ const Detail = () => {
                                     alt={item.name}
                                     className="w-full h-full object-contain rounded-sm"
                                   />
-                                  {item.discount_rate && (
+                                  {item.discount_rate > 0 && (
                                     <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">
                                       -{item.discount_rate}%
                                     </span>
@@ -676,15 +706,16 @@ const Detail = () => {
                                 <h4 className="text-sm font-medium text-gray-900 line-clamp-2 mb-1">
                                   {item.name}
                                 </h4>
-                                <div className="flex items-center gap-2 mb-1">
+                                <div className="flex flex-col mb-1">
                                   <span className="text-red-500 font-medium text-sm">
                                     {formatPrice(item.price)}
                                   </span>
-                                  {item.discount_rate && (
-                                    <span className="text-gray-500 line-through text-xs">
-                                      {formatPrice(item.list_price)}
-                                    </span>
-                                  )}
+                                  {item.discount_rate > 0 &&
+                                    item.price !== item.list_price && (
+                                      <span className="text-gray-500 line-through text-xs">
+                                        {formatPrice(item.list_price)}
+                                      </span>
+                                    )}
                                 </div>
                                 <div className="flex items-center gap-1">
                                   <div className="flex text-yellow-400">
@@ -794,7 +825,7 @@ const Detail = () => {
                                 alt={deal.name}
                                 className="w-full h-full object-contain rounded-sm"
                               />
-                              {deal.discount_rate && (
+                              {deal.discount_rate > 0 && (
                                 <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">
                                   -{deal.discount_rate}%
                                 </span>
@@ -803,15 +834,16 @@ const Detail = () => {
                             <h4 className="text-sm font-medium text-gray-900 line-clamp-2 mb-1">
                               {deal.name}
                             </h4>
-                            <div className="flex items-center gap-2 mb-1">
+                            <div className="flex flex-col mb-1">
                               <span className="text-red-500 font-medium text-sm">
                                 {formatPrice(deal.price)}
                               </span>
-                              {deal.discount_rate && (
-                                <span className="text-gray-500 line-through text-xs">
-                                  {formatPrice(deal.list_price)}
-                                </span>
-                              )}
+                              {deal.discount_rate > 0 &&
+                                deal.price !== deal.list_price && (
+                                  <span className="text-gray-500 line-through text-xs">
+                                    {formatPrice(deal.list_price)}
+                                  </span>
+                                )}
                             </div>
                             <div className="flex items-center gap-1">
                               <div className="flex text-yellow-400">
@@ -1546,7 +1578,7 @@ const Detail = () => {
 
           {/* Cột phải - Nhà cung cấp, số lượng, và nút đặt hàng */}
           <div
-            className="w-[350px] bg-white rounded-sm p-4 border border-gray-200 self-start sticky top-4 "
+            className="w-[300px] bg-white rounded-sm p-4 border border-gray-200 self-start sticky top-4 "
             style={{ maxHeight: "calc(100vh - 32px)", overflowY: "auto" }}
           >
             {/* Seller Section */}
@@ -1621,7 +1653,10 @@ const Detail = () => {
               <button className="w-full bg-red-500 text-white py-3 rounded-sm font-medium hover:bg-red-600">
                 Mua ngay
               </button>
-              <button className="w-full border border-blue-500 text-blue-500 py-3 rounded-sm font-medium hover:bg-blue-50">
+              <button
+                onClick={handleAddToCart}
+                className="w-full border border-blue-500 text-blue-500 py-3 rounded-sm font-medium hover:bg-blue-50"
+              >
                 Thêm vào giỏ
               </button>
               <button className="w-full border border-gray-300 text-gray-700 py-3 rounded-sm font-medium hover:bg-gray-100">

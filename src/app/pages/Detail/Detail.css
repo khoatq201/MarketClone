@@ -309,3 +309,17 @@ button:hover:not(:disabled) {
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
 }
+.description-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.description-content table {
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+
+.description-content iframe {
+  max-width: 100%;
+}
