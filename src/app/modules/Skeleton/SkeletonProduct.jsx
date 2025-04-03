@@ -35,6 +35,12 @@ const SkeletonProduct = ({ type = "card" }) => {
                         <Skeleton height={270} width="100%" />
                     </div>
                 )
+                case 'quick':
+                    return (
+                        <div>
+                            <Skeleton height={50} width={50}/>
+                        </div>
+                    )
         }
     }
     return (

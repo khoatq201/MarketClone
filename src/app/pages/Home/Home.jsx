@@ -22,9 +22,9 @@ export default function Home() {
           <Carousel />
         </div>
 
-        <div className='grid grid-cols-2 gap-3'>
-          {Array.from({ length: 2 }, (_, index) => (
-            <SkeletonProduct key={index} type='carousel'/>
+        <div className='grid grid-cols-10'>
+          {Array.from({ length: 10 }, (_, index) => (
+            <SkeletonProduct key={index} type='quick'/>
           ))}
         </div>
         <div className='bg-white p-5 rounded-2xl'>
