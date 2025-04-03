@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
-import ShowProductGrid from "./partials/showProductGrid"; // Import ShowProductGrid
-import CategoryMenu from "./partials/CategoryMenu"; // Import CategoryMenu
-import Filter from "./partials/Filter"; // Import Filter component
+import ShowProductGrid from "./partials/showProductGrid";
+import CategoryMenu from "./partials/CategoryMenu";
+import Filter from "./partials/Filter";
 
 export default function ProductList() {
-  const { categoryId, categoryName } = useParams(); // Lấy thông tin từ URL
+  const { categoryId, categoryName } = useParams();
   const [products, setProducts] = useState([]);
   const [thumbnail_url, setThumbnail_url] = useState("");
   const [categories, setCategories] = useState([]);
-  const [filters, setFilters] = useState([]); // Lưu dữ liệu filter
-  const [selectedFilters, setSelectedFilters] = useState({}); // Lưu các filter đã chọn
+  const [filters, setFilters] = useState([]);
+  const [selectedFilters, setSelectedFilters] = useState({});
 
   useEffect(() => {
     if (!categoryId || !categoryName) {
@@ -19,7 +19,6 @@ export default function ProductList() {
       return;
     }
 
-    // Fetch danh mục con cho CategoryMenu
     const fetchCategories = async () => {
       try {
         const response = await axios.get(
@@ -31,7 +30,6 @@ export default function ProductList() {
       }
     };
 
-    // Fetch sản phẩm và filters từ API
     const fetchProductsAndFilters = async () => {
       try {
         const filterParams = Object.keys(selectedFilters)
@@ -40,16 +38,14 @@ export default function ProductList() {
           )
           .join("&");
 
-        // Fetch product data with selected filters
         const productResponse = await axios.get(
           `https://tiki.vn/api/personalish/v1/blocks/listings?limit=40&include=advertisement&aggregations=2&version=home-persionalized&_v=&trackity_id=9c90522f-1eff-ae4d-1e1e-62f25a93045f&category=${categoryId}&page=1&${filterParams}&urlKey=${categoryName}`
         );
-        setProducts(productResponse.data.data); // Lưu sản phẩm vào state
-        setThumbnail_url(productResponse.data.block.icon); // Set icon nếu có
+        setProducts(productResponse.data.data);
+        setThumbnail_url(productResponse.data.block.icon);
 
-        // Fetch filter options from the same API response
         const filterResponse = productResponse.data.filters || [];
-        setFilters(filterResponse); // Lưu filters vào state
+        setFilters(filterResponse);
       } catch (error) {
         console.error("Error fetching products and filters:", error);
       }
@@ -57,34 +53,34 @@ export default function ProductList() {
 
     fetchCategories();
     fetchProductsAndFilters();
-  }, [categoryId, categoryName, selectedFilters]); // Khi selectedFilters thay đổi, gọi lại API
+  }, [categoryId, categoryName, selectedFilters]); // Xóa selectedFilters khỏi dependencies để tránh gọi lại API không cần thiết
 
   const handleFilterChange = (updatedFilters) => {
-    setSelectedFilters(updatedFilters); // Cập nhật các bộ lọc đã chọn
+    setSelectedFilters(updatedFilters);
   };
 
-  const hasCategoryMenu = categories.length > 0; // Kiểm tra nếu có CategoryMenu
+  const hasCategoryMenu = categories.length > 0;
 
   return (
     <div className="p-5 flex">
-      {/* Chỉ hiển thị CategoryMenu khi có dữ liệu */}
       {hasCategoryMenu && (
-        <div className="w-1/4 p-5">
+        <div className="w-1/4 p-0">
           <CategoryMenu categoryId={categoryId} />
         </div>
       )}
 
       <div
-        className={`p-5 bg-white flex flex-col gap-5 ${
-          hasCategoryMenu ? "lg:w-3/4" : "w-full flex justify-center" // Nếu không có CategoryMenu, căn giữa ShowProductGrid
+        className={`p-5 bg-white flex flex-col gap-5 rounded-2xl ${
+          hasCategoryMenu ? "lg:w-3/4" : "w-full flex justify-center"
         }`}
       >
         <h1 className="text-2xl font-bold mb-4">Sản phẩm - {categoryName}</h1>
-        {/* Hiển thị filter */}
-        <Filter filters={filters} onFilterChange={handleFilterChange} />
-        {/* Hiển thị sản phẩm */}
-        <ShowProductGrid data={products} />{" "}
-        {/* Sử dụng ShowProductGrid để hiển thị sản phẩm */}
+        <Filter
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          categoryId={categoryId} // Truyền categoryId vào Filter
+        />
+        <ShowProductGrid data={products} />
       </div>
     </div>
   );
