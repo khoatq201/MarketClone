@@ -1,9 +1,11 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
-import ShowProduct from './Swiper/ShowProduct'
+import ShowProduct from '../../../modules/Swiper/ShowProduct'
+import SkeletonProduct from '../../../modules/Skeleton/SkeletonProduct'
 
 export default function MaybeYouLike() {
     const [data, setData] = useState([])
+    const [isLoading, setIsLoading] = useState(true)
     const getMayBeYouLike = async () => {
         try {
             const response = await axios
@@ -13,7 +15,7 @@ export default function MaybeYouLike() {
         }catch{
             console.log("Lỗi")
         }finally{
-            console.log("Done")
+            setIsLoading(false)
         }
     }
     useEffect(()=>{
@@ -21,8 +23,19 @@ export default function MaybeYouLike() {
     },[])
     return (
         <div className='flex flex-col gap-5'>
-            <div className='text-2xl font-bold'>Bạn có thể thích</div>
-            <ShowProduct data={data}/>
+            <div className='flex text-2xl font-bold'> Bạn có thể thích</div>
+            {isLoading ? (
+                <div className='flex flex-col gap-5'>
+                    <div className='grid grid-cols-6 gap-5'>
+                        {Array.from({ length: 6 }, (_, index) => (
+                            <SkeletonProduct key={index} type='card'/>
+                        ))}
+                    </div>
+                </div>
+            ) : (
+                <ShowProduct data={data}/>
+            )}
+
         </div>
     )
 }

@@ -5,10 +5,13 @@ import "swiper/css";
 import "swiper/css/navigation";
 import { Navigation } from 'swiper/modules';
 import CountdownTimer from './CountdownTimer.jsx';
+import SkeletonProduct from '../../../modules/Skeleton/SkeletonProduct.jsx';
+import Skeleton from 'react-loading-skeleton';
 
 export default function FlashSale() {
     const [items, setItems] = useState([])
     const [time, setTime] = useState(0)
+    const [isLoading, setIsLoading] = useState(true)
 
     const getFlashSale = async () => {
         try {
@@ -25,51 +28,73 @@ export default function FlashSale() {
         } catch {
             console.error("Lỗi");
         } finally {
-            console.log("Done")
+            setIsLoading(false)
         }
     }
 
     useEffect(() => {
         getFlashSale()
-        }, [JSON.stringify(items.map(item => item.progress.qty_ordered))])
+    }, [JSON.stringify(items.map(item => item.progress.qty_ordered))])
 
 
     return (
-        <div className='flex flex-col gap-5'>
-            <div className='flex gap-4'>
-                <h1 className='text-2xl font-bold'>Flash Sale</h1>
-                <CountdownTimer targetTime={time} onExpire={getFlashSale} />
-                {console.log(time)}
-            </div>
-            <div className='flex'>
+        <div>
+            {isLoading ? (
+                <div className='flex flex-col gap-5'>
+                    <div> <Skeleton count={1} width={250} height={30} /></div>
+                    <div className='grid grid-cols-6 gap-5'>
+                        {Array.from({ length: 6 }, (_, index) => (
+                            <SkeletonProduct key={index} type='sale' />
+                        ))}
+                    </div>
+                </div>
+            ) : (
 
-                <Swiper
-                    modules={[Navigation]}
-                    navigation={true}
-                    slidesPerView={6}
-                    spaceBetween={20}
-                    className="w-full"
-                >
+                <div className='flex flex-col gap-5'>
+                    <div className='flex gap-4'>
+                        <h1 className='text-2xl font-bold'>Flash Sale</h1>
+                        <CountdownTimer targetTime={time} onExpire={getFlashSale} />
+                        {console.log(time)}
+                    </div>
+                    <div className='flex'>
 
-                    {items.map((item, index) => (
-                        <SwiperSlide key={index}>
-                            <div className='flex flex-col justify-center items-center gap-3 relative'>
-                                <img src={item?.product?.thumbnail_url}></img>
-                                <p className='text-red-500 text-[17px]'>{item.special_price.toLocaleString()} đ</p>
-                                <div className='bg-red-200 px-2 py-1 absolute top-1 left-2 rounded-2xl'>
-                                    <div className='text-red-500 font-bold'>-{item.discount_percent}%</div>
-                                </div>
-                                <div className={`w-full h-3 rounded-2xl flex justify-center 
-                                    ${item.progress.status === 'progress-bar-info' ? 'bg-orange-400'
-                                        : item.progress.status === 'progress-bar-success'
-                                            ? 'bg-green-400' : 'bg-red-500'}`}></div>
-                                <div className='w-full h-7 flex justify-center rounded-2xl bg-gray-300'>{item.progress.progress_text}</div>
-                            </div>
-                        </SwiperSlide>
-                    ))}
+                        <Swiper
+                            modules={[Navigation]}
+                            navigation={true}
+                            slidesPerView={6}
+                            spaceBetween={20}
+                            className="w-full"
+                        >
 
-                </Swiper>
-            </div>
+                            {items.map((item, index) => (
+                                <SwiperSlide key={index}>
+
+                                    <div className='flex flex-col justify-center items-center gap-3 relative'>
+                                        <img src={item?.product?.thumbnail_url}></img>
+                                        <p className='text-red-500 text-[17px]'>{item.special_price.toLocaleString()} đ</p>
+                                        <div className='bg-red-200 px-2 py-1 absolute top-1 left-2 rounded-2xl'>
+                                            <div className='text-red-500 font-bold'>-{item.discount_percent}%</div>
+                                        </div>
+                                        <div className='w-full bg-gray-400 rounded-2xl'>
+                                            {console.log(item?.progress?.qty_ordered / item?.progress?.qty)}
+                                            <div
+                                                className="h-3 rounded-2xl flex justify-center bg-green-500"
+                                                style={{
+                                                    width: `${(item?.progress?.qty_ordered / item?.progress?.qty) * 100}%`
+                                                }}
+                                            ></div>
+                                        </div>
+                                        <div className='w-full h-7 flex justify-center rounded-2xl bg-gray-300'>{item.progress.progress_text}</div>
+
+                                    </div>
+                                </SwiperSlide>
+                            ))}
+
+                        </Swiper>
+                    </div>
+                </div>
+            )
+            }
         </div>
     )
 }

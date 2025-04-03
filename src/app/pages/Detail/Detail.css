@@ -1,0 +1,325 @@
+/* Tùy chỉnh slider chính */
+.product-main-slider {
+  --swiper-navigation-size: 20px;
+  --swiper-navigation-color: #666;
+  --swiper-navigation-background: rgba(255, 255, 255, 0.8);
+}
+
+.product-main-slider .swiper-button-next,
+.product-main-slider .swiper-button-prev {
+  width: 32px;
+  height: 32px;
+  background: var(--swiper-navigation-background);
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.product-main-slider .swiper-button-next:hover,
+.product-main-slider .swiper-button-prev:hover {
+  background: #fff;
+}
+
+/* Tùy chỉnh thumbnails */
+.product-thumbs-slider {
+  padding: 2px;
+}
+
+.product-thumbs-slider .swiper-slide {
+  opacity: 0.6;
+  transition: all 0.3s ease;
+}
+
+.product-thumbs-slider .swiper-slide-thumb-active {
+  opacity: 1;
+}
+
+.product-thumbs-slider .swiper-slide-thumb-active div {
+  border-color: #2563eb;
+}
+
+/* Animation cho chuyển đổi slide */
+.swiper-slide-active {
+  transition: transform 0.3s ease;
+}
+
+/* Trong file Detail.css */
+.similar-products-slider {
+  width: 100%;
+  overflow: hidden; /* Ngăn tràn nội dung */
+}
+
+.similar-products-slider .swiper-slide {
+  width: 20%; /* Đảm bảo mỗi slide chiếm 20% chiều rộng (cho 5 sản phẩm trên một lần xem) */
+  display: flex;
+  justify-content: center;
+}
+
+.similar-products-slider .swiper-button-next,
+.similar-products-slider .swiper-button-prev {
+  color: #3b82f6; /* Màu của nút điều hướng */
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.similar-products-slider .swiper-button-next:hover,
+.similar-products-slider .swiper-button-prev:hover {
+  background: rgba(255, 255, 255, 1);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:hover:not(:disabled) {
+  transition: background-color 0.3s ease;
+}
+
+/* Fade transition effect */
+.fade-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.fade-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-exit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-exit-active {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Horizontal slide transition effect */
+.slide-horizontal-enter {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+.slide-horizontal-enter-active {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.slide-horizontal-exit {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.slide-horizontal-exit-active {
+  opacity: 0;
+  transform: translateX(-100%);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Supplier section */
+.supplier-section img {
+  border-radius: 50%;
+  border: 1px solid #e5e7eb;
+}
+
+/* Quantity selector */
+.quantity-selector button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background-color: white;
+  transition: background-color 0.2s ease;
+}
+
+.quantity-selector button:hover {
+  background-color: #f3f4f6;
+}
+
+.quantity-selector input {
+  width: 48px;
+  height: 32px;
+  text-align: center;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+
+/* Order buttons */
+.order-buttons button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.order-buttons button:hover {
+  cursor: pointer;
+}
+
+/* Product card layout */
+.product-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #fff;
+  overflow: hidden; /* Prevent content overflow */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.product-card img {
+  max-height: 120px; /* Constrain image height */
+  object-fit: contain;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+
+.product-card h4 {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1f2937;
+  margin-bottom: 4px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* Limit to 2 lines */
+  -webkit-box-orient: vertical;
+}
+
+.product-card .price {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #ef4444; /* Red for price */
+  margin-bottom: 4px;
+}
+
+.product-card .original-price {
+  font-size: 0.875rem;
+  text-decoration: line-through;
+  color: #9ca3af; /* Gray for original price */
+}
+
+.product-card .rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #f59e0b; /* Yellow for stars */
+}
+
+.product-card .rating svg {
+  width: 16px;
+  height: 16px;
+}
+
+.product-card .rating span {
+  color: #6b7280; /* Gray for review count */
+}
+
+.product-card .discount-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: #ef4444;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Coupon section */
+.coupon-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  transition: box-shadow 0.3s ease;
+}
+
+.coupon-card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.coupon-card button {
+  background-color: #3b82f6;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.coupon-card button:hover {
+  background-color: #2563eb;
+}
+
+.carousel-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.carousel-container {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.carousel-slide {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+}
+
+.carousel-slide > div {
+  flex: 0 0 100%;
+}
+
+.carousel-slide img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* Đảm bảo phần sticky không cao hơn viewport */
+.sticky {
+  position: sticky;
+  top: 1rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+.description-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.description-content table {
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+
+.description-content iframe {
+  max-width: 100%;
+}

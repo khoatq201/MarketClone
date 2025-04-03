@@ -1,11 +1,10 @@
 import axios from 'axios'
 import React, { useEffect, useState } from 'react'
-import { Navigation } from 'swiper/modules'
-import { Swiper, SwiperSlide } from 'swiper/react'
 import "swiper/css";
 import "swiper/css/navigation";
-import { Star } from 'lucide-react';
-import ShowProduct from './Swiper/ShowProduct';
+import ShowProduct from '../../../modules/Swiper/ShowProduct';
+import SkeletonProduct from '../../../modules/Skeleton/SkeletonProduct';
+import Skeleton from 'react-loading-skeleton';
 
 export default function TopDeal() {
 
@@ -37,7 +36,18 @@ export default function TopDeal() {
             <div>
                 <img className='w-65' src={thumbnail_url} />
             </div>
-            {data?.length > 0 ? <ShowProduct data={data} /> : <p>Đang tải...</p>}
+            {data?.length > 0 ? <ShowProduct data={data} /> :
+                (
+                    <div className='flex flex-col gap-5'>
+                        <div> <Skeleton count={1} width={250} height={30}/></div>
+                        <div className='grid grid-cols-6 gap-5'>
+                            {Array.from({ length: 6 }, (_, index) => (
+                                <SkeletonProduct key={index} type='card'/>
+                            ))}
+                        </div>
+                    </div>
+                )
+            }
         </div >
     )
 }
