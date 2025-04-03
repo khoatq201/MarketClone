@@ -1,0 +1,10 @@
+.modal-content {
+  max-height: 80vh; /* Set a maximum height */
+  overflow-y: auto; /* Enable vertical scrolling */
+  scrollbar-width: none; /* For Firefox */
+}
+
+.modal-content::-webkit-scrollbar {
+  width: 0; /* For Chrome, Safari, and Opera */
+  display: none; /* Ensures it's hidden */
+}

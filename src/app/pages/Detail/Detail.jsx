@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 // Import Swiper
 import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode, Navigation, Thumbs } from "swiper/modules";
@@ -39,6 +39,77 @@ const AdditionalServices = ({ services }) => {
   );
 };
 
+const ProductOptions = ({ options }) => {
+  const [selectedOptions, setSelectedOptions] = useState({});
+
+  const handleOptionClick = (optionName, value) => {
+    setSelectedOptions((prev) => ({
+      ...prev,
+      [optionName]: value,
+    }));
+  };
+
+  if (!options || options.length === 0) return null;
+
+  return (
+    <div className="bg-white p-4 rounded-sm mt-4">
+      <h3 className="font-medium text-gray-900 mb-3">Lựa chọn sản phẩm</h3>
+      {options.map((option, index) => (
+        <div key={index} className="mb-4">
+          <h4 className="text-gray-800 mb-2">{option.name}</h4>
+          <div className="flex gap-2">
+            {option.values.map((value, idx) => (
+              <div
+                key={idx}
+                onClick={() => handleOptionClick(option.name, value.label)}
+                className={`flex items-center gap-2 border p-2 rounded cursor-pointer hover:bg-gray-100 ${
+                  selectedOptions[option.name] === value.label
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-gray-300"
+                }`}
+              >
+                {value.image && (
+                  <img
+                    src={value.image}
+                    alt={value.label}
+                    className="w-8 h-8"
+                  />
+                )}
+                <span>{value.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const GiftOptions = ({ gifts }) => {
+  if (!gifts || gifts.length === 0) return null;
+
+  return (
+    <div className="bg-white p-4 rounded-sm mt-4">
+      <h3 className="font-medium text-gray-900 mb-3">Quà tặng kèm</h3>
+      <ul className="divide-y divide-gray-100">
+        {gifts.map((gift, index) => (
+          <li key={index} className="flex items-center gap-4 py-2">
+            <img
+              src={gift.thumbnail_url}
+              alt={gift.name}
+              className="w-16 h-16 object-cover rounded"
+            />
+            <div>
+              <h4 className="text-gray-800">{gift.name}</h4>
+              <span className="text-red-500">{gift.price} ₫</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 const Detail = () => {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [showLightbox, setShowLightbox] = useState(false);
@@ -70,6 +141,7 @@ const Detail = () => {
   const [currentPageComment, setCurrentPageComment] = useState(1);
   const [totalPagesComment, setTotalPagesComment] = useState(1);
   const [loading, setLoading] = useState(false);
+  const intervalRef = useRef(null);
 
   const handlePrevPageComment = () => {
     if (currentPageComment > 1) setCurrentPageComment((prev) => prev - 1);
@@ -86,13 +158,17 @@ const Detail = () => {
         (widget) => widget.code === "banner_under_thumbnail"
       ) || [];
 
-    const timer = setInterval(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+
+    intervalRef.current = setInterval(() => {
       setCurrentSlide((prev) =>
         prev === bannerItems.length - 1 ? 0 : prev + 1
       );
     }, 3000);
 
-    return () => clearInterval(timer);
+    return () => clearInterval(intervalRef.current);
   }, [pdpData]);
   useEffect(() => {
     const fetchPdpData = async () => {
@@ -403,7 +479,10 @@ const Detail = () => {
               </div>
 
               {/* Cột giữa - Thông tin sản phẩm */}
-              <div className="flex-1 bg-white rounded-sm p-4">
+              <div
+                className="flex-1 bg-white rounded-sm p-4"
+                style={{ maxWidth: "700px" }}
+              >
                 <div className="flex items-center gap-2 mb-2">
                   <div className="flex items-center gap-2">
                     {productData?.badges_v3?.map((badge, index) => (
@@ -425,7 +504,10 @@ const Detail = () => {
                     </span>
                   </span>
                 </div>
-                <h1 className="text-xl leading-7 mb-2">{productData?.name}</h1>
+                <h1 className="text-xl leading-7 mb-2 line-clamp-2 overflow-hidden text-ellipsis">
+                  {productData?.name}
+                </h1>
+
                 <div className="flex items-center gap-4 mb-4">
                   <div className="flex items-center gap-1">
                     <span className="text-yellow-400 font-medium">
@@ -545,7 +627,9 @@ const Detail = () => {
                     )}
                   </div>
                 </div>
+                <ProductOptions options={productData.configurable_options} />
                 <DeliveryInfo />
+                <GiftOptions gifts={productData.product_links} />
                 <div className="mb-4">
                   <SellerCoupons
                     productId={id2}

@@ -1,5 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useRef,
+} from "react";
 import PropTypes from "prop-types";
+import "./SellerCoupons.css";
 
 const SellerCoupons = ({
   productId,
@@ -39,80 +46,120 @@ const SellerCoupons = ({
 
     fetchCoupons();
   }, [productId, sellerId]);
+  console.log("rerender");
 
-  const CouponModal = () => {
-    if (!showModal) return null;
+  const handleOpenModal = useCallback(() => {
+    setShowModal(true);
+  }, []);
 
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
-        <div
-          className="absolute inset-0 bg-black bg-opacity-50"
-          onClick={() => setShowModal(false)}
-        ></div>
-        <div className="relative bg-white rounded-lg w-full max-w-md mx-4 p-4">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-medium">Mã Giảm Giá</h3>
-            <button
-              onClick={() => setShowModal(false)}
-              className="text-gray-400 hover:text-gray-500"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+  const handleCloseModal = useCallback(() => {
+    setShowModal(false);
+  }, []);
+
+  const CouponModal = React.memo(
+    ({ showModal, coupons, onClose }) => {
+      const modalRef = useRef(null);
+      const scrollPosition = useRef(0);
+
+      useEffect(() => {
+        if (showModal && modalRef.current) {
+          modalRef.current.scrollTop = scrollPosition.current;
+        }
+      }, [showModal]);
+
+      const handleScroll = () => {
+        if (modalRef.current) {
+          scrollPosition.current = modalRef.current.scrollTop;
+        }
+      };
+
+      if (!showModal) return null;
+
+      const couponList = useMemo(() => {
+        return coupons || [];
+      }, [coupons]);
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black bg-opacity-50"
+            onClick={onClose}
+          ></div>
+          <div
+            ref={modalRef}
+            onScroll={handleScroll}
+            className="relative bg-white rounded-lg w-full max-w-md mx-4 p-4 modal-content"
+          >
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-medium">Mã Giảm Giá</h3>
+              <button
+                onClick={onClose}
+                className="text-gray-400 hover:text-gray-500"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-          <div className="space-y-4">
-            {couponData?.coupon_normal?.data?.map((coupon, index) => (
-              <div
-                key={index}
-                className="flex items-center border border-gray-200 rounded-lg p-4 shadow-sm"
-              >
-                <img
-                  src={coupon.icon_url}
-                  alt="Coupon Icon"
-                  className="w-16 h-16 mr-4"
-                />
-                <div className="flex-1">
-                  <div className="flex items-center mb-2">
-                    {coupon.tags.map((tag, i) => (
-                      <span
-                        key={i}
-                        className="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full mr-2"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div className="space-y-4">
+              {couponList.map((coupon, index) => (
+                <div
+                  key={index}
+                  className="flex items-center border border-gray-200 rounded-lg p-4 shadow-sm"
+                >
+                  <img
+                    src={coupon.icon_url}
+                    alt="Coupon Icon"
+                    className="w-16 h-16 mr-4"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center mb-2">
+                      {coupon.tags.map((tag, i) => (
+                        <span
+                          key={i}
+                          className="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full mr-2"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="text-lg font-semibold text-gray-800">
+                      {coupon.short_title}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      {coupon.short_description}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      HSD: {coupon.period}
+                    </div>
                   </div>
-                  <div className="text-lg font-semibold text-gray-800">
-                    {coupon.short_title}
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    {coupon.short_description}
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    HSD: {coupon.period}
-                  </div>
+                  <button className="ml-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                    Lưu
+                  </button>
                 </div>
-                <button className="ml-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
-                  Lưu
-                </button>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-    );
-  };
+      );
+    },
+    (prevProps, nextProps) => {
+      return (
+        prevProps.showModal === nextProps.showModal &&
+        prevProps.coupons === nextProps.coupons
+      );
+    }
+  );
 
   if (isLoading) {
     return (
@@ -156,7 +203,7 @@ const SellerCoupons = ({
               {visibleCoupons.map((coupon, index) => (
                 <button
                   key={index}
-                  onClick={() => setShowModal(true)}
+                  onClick={handleOpenModal}
                   className="px-2.5 py-1 border border-blue-500 text-blue-600 text-[13px] rounded hover:bg-blue-50 transition-colors"
                   title={`${coupon.short_title || coupon.label}\n${
                     coupon.short_description || ""
@@ -168,7 +215,7 @@ const SellerCoupons = ({
 
               {data.length > 2 && (
                 <button
-                  onClick={() => setShowModal(true)}
+                  onClick={handleOpenModal}
                   className="px-1.5 py-1 border border-blue-500 text-blue-600 rounded hover:bg-blue-50 transition-colors"
                   title="Xem thêm mã giảm giá"
                 >
@@ -192,7 +239,11 @@ const SellerCoupons = ({
         </div>
       )}
 
-      <CouponModal />
+      <CouponModal
+        showModal={showModal}
+        coupons={couponData?.coupon_normal?.data}
+        onClose={handleCloseModal}
+      />
     </>
   );
 };
