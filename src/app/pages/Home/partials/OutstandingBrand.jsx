@@ -2,9 +2,11 @@ import axios from 'axios'
 import React, { useEffect, useState } from 'react'
 import { Navigation } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import SkeletonProduct from '../../../modules/Skeleton/SkeletonProduct'
 
 export default function OutstandingBrand() {
     const [data, setData] = useState([])
+    const [isLoading, setIsLoading] = useState(true)
     const getOutStandingBrand = async () => {
         try {
             const params = {
@@ -17,34 +19,44 @@ export default function OutstandingBrand() {
         } catch {
             console.log("Lỗi")
         } finally {
-            console.log("Done")
+            setIsLoading(false)
         }
     }
     useEffect(() => {
         getOutStandingBrand()
     }, [])
     return (
-        <div className='flex flex-col'>
-            <div className='text-2xl font-bold'>
-                Thương hiệu nổi bật
-            </div>
-            <div className='flex'>
-                <Swiper
-                    modules={[Navigation]}
-                    navigation={true}
-                    slidesPerView={6}
-                    spaceBetween={20}
-                    className="w-full"
-                >
-                    {data.map((item, index) => (
-                        <SwiperSlide key={index}>
-                            <div className='flex flex-col'>
-                                <img src={item?.image_url}></img>
-                            </div>
-                        </SwiperSlide>
+        <div>
+            {isLoading ? (
+                <div className='grid grid-cols-6 gap-5'>
+                    {Array.from({ length: 6 }, (_, index) => (
+                        <SkeletonProduct key={index} type='trend' />
                     ))}
-                </Swiper>
-            </div>
+                </div>
+            ) : (
+                <div className='flex flex-col'>
+                    <div className='text-2xl font-bold'>
+                        Thương hiệu nổi bật
+                    </div>
+                    <div className='flex'>
+                        <Swiper
+                            modules={[Navigation]}
+                            navigation={true}
+                            slidesPerView={6}
+                            spaceBetween={20}
+                            className="w-full"
+                        >
+                            {data.map((item, index) => (
+                                <SwiperSlide key={index}>
+                                    <div className='flex flex-col'>
+                                        <img src={item?.image_url}></img>
+                                    </div>
+                                </SwiperSlide>
+                            ))}
+                        </Swiper>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
