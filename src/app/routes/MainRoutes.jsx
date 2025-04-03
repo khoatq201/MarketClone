@@ -7,6 +7,7 @@ import PageNotFound from "../layouts/PageNotFound";
 import Detail from "../pages/Detail";
 import Cart from "../pages/Cart";
 import ProductList from "../pages/ProductList/ProductList";
+import Chinhsach from "../layouts/Chinhsach";
 
 export default function MainRoutes() {
   return (
@@ -15,6 +16,7 @@ export default function MainRoutes() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="*" element={<PageNotFound />} />
+        <Route path="/chinh-sach" element={<Chinhsach />} />
         <Route path="/productDetail/:id/:id2" element={<Detail />} />
         <Route path="/cart" element={<Cart />} />
         <Route
