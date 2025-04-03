@@ -1,30 +1,16 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
-/**
- * SellerCoupons - Hiển thị các mã giảm giá của người bán
- *
- * @param {Object} props
- * @param {string} props.productId - ID sản phẩm
- * @param {string|number} props.sellerId - ID người bán
- * @param {boolean} props.loading - Trạng thái đang tải
- * @param {string} props.className - Class tùy chỉnh
- */
 const SellerCoupons = ({
   productId,
   sellerId,
   loading = false,
   className = "",
 }) => {
-  console.log("SellerCoupons rendering with:", {
-    productId,
-    sellerId,
-    loading,
-  });
-
   const [couponData, setCouponData] = useState(null);
   const [isLoading, setIsLoading] = useState(loading);
   const [error, setError] = useState(null);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const fetchCoupons = async () => {
@@ -41,7 +27,7 @@ const SellerCoupons = ({
         }
 
         const data = await response.json();
-        console.log("coupon data", data);
+        console.log("Processed coupon data:", data); // Kiểm tra dữ liệu
         setCouponData(data);
       } catch (err) {
         console.error("Lỗi khi tải mã giảm giá:", err);
@@ -54,93 +40,160 @@ const SellerCoupons = ({
     fetchCoupons();
   }, [productId, sellerId]);
 
-  // Nếu đang loading
-  if (isLoading) {
+  const CouponModal = () => {
+    if (!showModal) return null;
+
     return (
-      <div className={`bg-white p-4 rounded-sm ${className}`}>
-        <div className="animate-pulse">
-          <div className="flex justify-between items-center mb-2">
-            <div className="h-5 bg-gray-200 rounded w-1/3"></div>
+      <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="absolute inset-0 bg-black bg-opacity-50"
+          onClick={() => setShowModal(false)}
+        ></div>
+        <div className="relative bg-white rounded-lg w-full max-w-md mx-4 p-4">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-medium">Mã Giảm Giá</h3>
+            <button
+              onClick={() => setShowModal(false)}
+              className="text-gray-400 hover:text-gray-500"
+            >
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
           </div>
-          <div className="h-4 bg-gray-200 rounded w-1/4 mb-2"></div>
-          <div className="flex gap-2">
-            {[...Array(3)].map((_, index) => (
-              <div key={index} className="h-8 bg-gray-200 rounded w-20"></div>
+          <div className="space-y-4">
+            {couponData?.coupon_normal?.data?.map((coupon, index) => (
+              <div
+                key={index}
+                className="flex items-center border border-gray-200 rounded-lg p-4 shadow-sm"
+              >
+                <img
+                  src={coupon.icon_url}
+                  alt="Coupon Icon"
+                  className="w-16 h-16 mr-4"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center mb-2">
+                    {coupon.tags.map((tag, i) => (
+                      <span
+                        key={i}
+                        className="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full mr-2"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="text-lg font-semibold text-gray-800">
+                    {coupon.short_title}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    {coupon.short_description}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    HSD: {coupon.period}
+                  </div>
+                </div>
+                <button className="ml-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                  Lưu
+                </button>
+              </div>
             ))}
           </div>
         </div>
       </div>
     );
+  };
+
+  if (isLoading) {
+    return (
+      <div className={`animate-pulse ${className}`}>
+        <div className="flex justify-between items-center mb-2">
+          <div className="h-5 bg-gray-200 rounded w-1/3"></div>
+        </div>
+        <div className="h-4 bg-gray-200 rounded w-1/4 mb-2"></div>
+        <div className="flex gap-2">
+          {[...Array(2)].map((_, index) => (
+            <div key={index} className="h-8 bg-gray-200 rounded w-20"></div>
+          ))}
+        </div>
+      </div>
+    );
   }
 
-  // Nếu có lỗi hoặc không có dữ liệu
-  if (error || !couponData || !couponData.coupon_normal) {
-    console.log("Error or no data:", { error, couponData });
+  if (error || !couponData?.coupon_normal) {
     return null;
   }
 
   const { coupon_normal } = couponData;
-  const { text, labels = [], data = [] } = coupon_normal;
-
-  console.log("Processed coupon data:", { text, labels, data });
-
-  // Nếu không có mã giảm giá
-  if (labels.length === 0 || data.length === 0) {
-    console.log("No labels or data");
-    return null;
-  }
-
-  // Hiển thị tối đa 3 mã giảm giá
-  const visibleLabels = labels.slice(0, 3);
-  console.log("Visible labels:", visibleLabels);
+  const { text, data = [] } = coupon_normal;
+  const visibleCoupons = data.slice(0, 2);
 
   return (
-    <div className={`bg-white p-4 rounded-sm ${className}`}>
-      <div className="flex justify-between items-center mb-2">
-        <div className="text-base font-medium">Ưu đãi khác</div>
-        {labels.length > 3 && (
-          <button className="text-blue-600 text-sm hover:underline flex items-center">
-            Xem thêm
-            <svg
-              className="w-4 h-4 ml-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        )}
-      </div>
+    <>
+      {data.length > 0 && (
+        <div
+          className={`bg-white p-3 rounded-sm w-full border-t border-b border-gray-200 ${className}`}
+        >
+          <div className="flex justify-between items-center mb-2">
+            <div className="text-[15px] font-medium text-gray-800">
+              Ưu đãi khác
+            </div>
+          </div>
 
-      <div className="flex items-center text-sm mb-2">
-        <span className="text-gray-700">{text}</span>
-      </div>
+          <div className="flex items-center justify-between text-[13px] mb-2">
+            <span className="text-gray-700">{text}</span>
+            <div className="flex items-center gap-2">
+              {visibleCoupons.map((coupon, index) => (
+                <button
+                  key={index}
+                  onClick={() => setShowModal(true)}
+                  className="px-2.5 py-1 border border-blue-500 text-blue-600 text-[13px] rounded hover:bg-blue-50 transition-colors"
+                  title={`${coupon.short_title || coupon.label}\n${
+                    coupon.short_description || ""
+                  }`}
+                >
+                  {coupon.label}
+                </button>
+              ))}
 
-      <div className="flex flex-wrap gap-2">
-        {visibleLabels.map((label, index) => {
-          const couponDetail = data.find((item) => item.label === label) || {};
-          console.log("Rendering coupon:", { label, couponDetail });
+              {data.length > 2 && (
+                <button
+                  onClick={() => setShowModal(true)}
+                  className="px-1.5 py-1 border border-blue-500 text-blue-600 rounded hover:bg-blue-50 transition-colors"
+                  title="Xem thêm mã giảm giá"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
-          return (
-            <button
-              key={index}
-              className="px-3 py-1.5 border border-blue-500 text-blue-600 rounded-md hover:bg-blue-50 transition-colors"
-              title={`${couponDetail.short_title || label}\n${
-                couponDetail.short_description || ""
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+      <CouponModal />
+    </>
   );
 };
 

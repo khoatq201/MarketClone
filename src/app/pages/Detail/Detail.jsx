@@ -13,8 +13,31 @@ import DeliveryInfo from "./components/DeliveryInfo";
 import { CSSTransition, TransitionGroup } from "react-transition-group";
 // Thêm import để sử dụng dữ liệu reviews
 import { use } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import SellerCoupons from "./components/SellerCoupons";
+
+const AdditionalServices = ({ services }) => {
+  if (!services || services.length === 0) return null;
+
+  return (
+    <div className="bg-white p-4 rounded-sm mt-4">
+      <h3 className="font-medium text-gray-900 mb-3">Dịch vụ bổ sung</h3>
+      <ul className="divide-y divide-gray-100">
+        {services.map((service, index) => (
+          <li key={index} className="flex justify-between items-center py-2">
+            <div className="flex items-center gap-2">
+              <img src={service.icon} alt={service.name} className="w-8 h-8" />
+              <span className="text-gray-800">{service.display_text}</span>
+            </div>
+            <a href={service.url} className="text-blue-600 hover:underline">
+              Đăng ký
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 const Detail = () => {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
@@ -293,7 +316,7 @@ const Detail = () => {
             <div className="flex gap-4">
               {/* Cột trái - Hình ảnh sản phẩm - thêm sticky */}
               <div
-                className="w-[450px] self-start sticky top-4"
+                className="w-[450px] self-start sticky top-4 hide-scrollbar"
                 style={{ maxHeight: "calc(100vh - 32px)" }}
               >
                 <div className="bg-white rounded-sm p-4 h-fit">
@@ -523,13 +546,17 @@ const Detail = () => {
                   </div>
                 </div>
                 <DeliveryInfo />
-                <div className="mb-4 bg-gray-100">
+                <div className="mb-4">
                   <SellerCoupons
                     productId={id2}
                     sellerId={productData?.current_seller?.id}
                     loading={!isDataLoaded}
                   />
                 </div>
+                {/* Additional Services Section */}
+                <AdditionalServices
+                  services={productData?.installment_info_v3}
+                />
                 {/* Phần Sản phẩm tương tự */}
                 <div className="mt-6">
                   <h3 className="font-medium text-gray-900 mb-4 text-lg">
@@ -545,8 +572,9 @@ const Detail = () => {
                         >
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             {paginatedItems.map((item) => (
-                              <div
+                              <Link
                                 key={item.id}
+                                to={`/productDetail/${item.id}/${item.default_spid}`}
                                 className="product-card bg-white rounded-sm p-3 border border-gray-200 hover:shadow-md transition-shadow"
                               >
                                 <div className="relative aspect-square mb-3">
@@ -601,7 +629,7 @@ const Detail = () => {
                                     ({item.review_count || 0})
                                   </span>
                                 </div>
-                              </div>
+                              </Link>
                             ))}
                           </div>
                         </CSSTransition>
@@ -671,8 +699,9 @@ const Detail = () => {
                     <>
                       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {paginatedTopDeals.map((deal) => (
-                          <div
+                          <Link
                             key={deal.id}
+                            to={`/productDetail/${deal.id}/${deal.default_spid}`}
                             className="product-card bg-white rounded-sm p-3 border border-gray-200 hover:shadow-md transition-shadow"
                           >
                             <div className="relative aspect-square mb-3">
@@ -727,7 +756,7 @@ const Detail = () => {
                                 ({deal.review_count || 0})
                               </span>
                             </div>
-                          </div>
+                          </Link>
                         ))}
                       </div>
                       <div className="flex justify-center mt-4 gap-2">
@@ -1444,14 +1473,17 @@ const Detail = () => {
                 className="w-10 h-10 rounded-full border border-gray-200"
               />
               <div className="flex flex-col">
-                <p className="text-gray-700 font-medium flex items-center gap-2">
+                <Link
+                  to={sellerData?.data?.seller?.url}
+                  className="text-gray-700 font-medium flex items-center gap-2"
+                >
                   {sellerData?.data?.seller?.name || "Tiki Trading"}
                   <img
                     src={sellerData.data?.seller?.badge_img?.url}
                     alt="Official Badge"
                     className="w-15 h-5"
                   />
-                </p>
+                </Link>
                 <p className="text-gray-500 text-sm flex items-center gap-1">
                   {sellerData?.data?.seller?.info[0]?.title}
                   <svg
